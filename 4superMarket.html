@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html>
+<head>
+	<title>super Market</title>
+	<style>
+		#main-frame{
+			width: 100%;
+			height: 100vh;
+			overflow: scroll;
+			background-color:#000;
+		}header{
+		    position: absolute;
+		    top: 0;
+		    right: 0;
+			width: 100%;
+			height: 6em;
+			background-color: grey;
+			display: flex;
+			padding-left: 20px;
+			flex-direction: row
+			align-items: space-around;
+		}header img{
+			position: relative;
+			height: 5em;
+			width: 5em;
+			border: 2px solid yellow;
+			border-radius: 100px;
+			margin: auto;
+			margin-left:10px;
+		}.header_link{
+			width: 150px;
+			height: 30px;
+			border: 1px solid #fff;
+			border-radius: 20px;
+			margin: 30px;
+			font-size:20px;
+			text-align: center;
+			text-decoration: none;
+			color:#fff;
+		}.header_link:hover {
+			background-color: #fff;
+		}header nav{
+			width: max-content;
+			display: flex;
+            justify-content: center;
+            padding-left: 20px;
+            flex-direction: row;
+            padding-right: 30px;
+            align-items: space-around;
+
+		}#market{
+			color:#fff;
+			margin-left:200px;
+			
+		}hr{
+			width: 80%;
+			height:1px;
+		}#products_container{
+			width:90%;
+			height: auto;
+			border: 1px solid #fff;
+			border-radius: 20px;
+			margin: auto;
+			display: flex;
+			flex-direction: column;
+			padding-bottom: 50px;
+			padding-top: 50px;
+		}.product{
+			width:90%;
+			height:300px;
+			display: flex;
+			flex-direction: row;
+			border: 1px solid #fff;
+			border-radius: 30px;
+			background-color: grey;
+			margin: auto;
+			align-items: center;
+			padding-left: 20px;
+			margin-bottom: 40px;
+		}.product_image{
+			width:40%;
+			height:280px;
+			border: 1px solid #fff;
+			border-radius: 20px;
+			background-color: grey;
+			background-color:#000;
+		}img[alt]{
+			color: red;
+			display: flex;
+			align-items: center;
+			justify-content: center;
+		}.product_discription{
+			display: flex;
+			padding: 50px;
+			flex-direction: column;
+		}h3{
+			color: #fff;
+			font-size: xx-large;
+		}p{
+			color: #fff;
+			font-size: x-large;
+		}button{
+			height: 40px;
+			width: 400px;
+			text-align: center;
+			border: 1px solid #fff;
+			border-radius: 20px;
+			background-color: rgb(255,8,8,);
+		}.buttonSet{
+			display: flex;
+			flex-direction: row;
+		}
+	</style>
+</head>
+<body>
+	<div id="main-frame">
+		<header>
+			<img src="">
+			<nav>
+				<a href="" class="header_link">Home</a>
+				<a href="" class="header_link">About</a>
+				<a href="" class="header_link">Contact</a>
+				<a href="" class="header_link">Your orders</a>
+				<a href="" class="header_link">shipping info</a>
+				<a href="" class="header_link">stocks</a>
+				<a href="" class="header_link">profile</a>					
+			</nav>
+	 	</header>
+		<div id="container">
+			<h1 id="market">Market hub</h1>
+			<hr>
+			<div id="products_container"> 
+				<div class="product">
+					<div class="product_image">
+						<img src="" alt="bad internet connection">
+					</div>
+					<div class="product_discription">
+						<h3># Apple</h3><br>
+						<p>Fresh and colourfull Apples</p><br>
+						<div class="buttonSet">
+							<button>Shop now with discount upto 50%</button> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+							<button>Add to cart</button>
+						</div>
+					</div>
+				</div><br>
+				<div class="product">
+					<div class="product_image">
+						<img src="" alt="bad internet connection">
+					</div>
+					<div class="product_discription">
+						<h3># Orange</h3><br>
+						<p>Fresh and colourfull Apples</p><br>
+						<div class="buttonSet">
+							<button>Shop now with discount upto 50%</button> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+							<button>Add to cart</button>
+						</div>
+					</div>
+				</div><br>
+				<div class="product">
+					<div class="product_image">
+						<img src="" alt="bad internet connection">
+					</div>
+					<div class="product_discription">
+						<h3># Banana</h3><br>
+						<p>Fresh and colourfull Apples</p><br>
+						<div class="buttonSet">
+							<button>Shop now with discount upto 50%</button> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+							<button>Add to cart</button>
+						</div>
+					</div>
+				</div><br>
+				<div class="product">
+					<div class="product_image">
+						<img src="" alt="bad internet connection">
+					</div>
+					<div class="product_discription">
+						<h3># Kiwi</h3><br>
+						<p>Fresh and colourfull Apples</p><br>
+						<div class="buttonSet">
+							<button>Shop now with discount upto 50%</button> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+							<button>Add to cart</button>
+						</div>
+					</div>
+				</div><br>
+				<div class="product">
+					<div class="product_image">
+						<img src="" alt="bad internet connection">
+					</div>
+					<div class="product_discription">
+						<h3># graps</h3><br>
+						<p>Fresh and colourfull Apples</p><br>
+						<div class="buttonSet">
+							<button>Shop now with discount upto 50%</button> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+							<button>Add to cart</button>
+						</div>
+					</div>
+				</div><br>
+				<div class="product">
+					<div class="product_image">
+						<img src="" alt="bad internet connection">
+					</div>
+					<div class="product_discription">
+						<h3># Pineapple</h3><br>
+						<p>Fresh and colourfull Apples</p><br>
+						<div class="buttonSet">
+							<button>Shop now with discount upto 50%</button> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+							<button>Add to cart</button>
+						</div>
+					</div>
+				</div>
+			</div>
+		<div>
+		<footer>
+
+		</footer>
+	</div>
+</body>
+</html>
