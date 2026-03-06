@@ -1,0 +1,16 @@
+body{
+	background: linear-gradient(aqua,blue);
+	background-repeat: no-repeat;
+	width:100vw;
+	height: 100vh;
+	text-align: center;
+}table{
+	margin: auto;
+}h1{
+	text-decoration: underline;
+}tr:hover{
+	background-color: #fff;
+}th,td{
+	width: max-content;
+	height: 40px;
+}
