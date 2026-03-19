@@ -1,0 +1,39 @@
+<!DOCTYPE httml>
+<html>
+<head>
+	<title>Login</title>
+</head>
+<body>
+	<h1>login</h1>
+	<input id="email" type="text" placeholder="email"><br>
+	<p id="email_err"></p><br>
+	<input id="password" type="password" placeholder="password"><br>
+	<p id="pass_err"></p><br>
+	<input type="button" value="login" id="login_btn"><br>
+	<p id="sucess_msg"></p>
+	<script>
+		document.getElementById("login_btn").addEventListener("click",function(){
+			let email = document.getElementById("email").value;
+			let password = document.getElementById("password").value;
+			let pattern = /^\w+@\w+\.\w+$/;
+			if(email == "" || password == ""){
+				document.getElementById("email_err").innerHTML = "email required";
+				document.getElementById("pass_err").innerHTML = "password required";
+			}
+			else if(!(pattern.test(email)) && !(password.length >= 6 && password.lenght <= 10)){
+				if(!pattern.test(email)){
+					document.getElementById("email_err").innerHTML = "invalid email format";
+				}
+				if(!(password.length >= 6 && password.lenght <= 10)){
+					document.getElementById("pass_err").innerHTML = "username required character between 6 and 10";
+                 }
+			}
+			else{
+				document.getElementById("sucess_msg").innerHTML = "validation sucessfull";
+			}			
+		});
+		
+		
+        </script>
+</body>
+</html>

@@ -1,0 +1,35 @@
+<!DOCTYPE httml>
+<html>
+<head>
+	<title>Login</title>
+</head>
+<body>
+	<input id="username" type="text" placeholder="username"><br>
+	<p id="username_err"></p><br>
+	<input id="password" type="password" placeholder="password"><br>
+	<p id="pass_err"></p><br>
+	<input type="button" value="login" id="login_btn"><br>
+	<p id="sucess_msg"></p>
+	<script>
+		document.getElementById("login_btn").addEventListener("click",function(){
+			let username = document.getElementById("username").value;
+			let password = document.getElementById("password").value;
+			if(username == "" || password == ""){
+				document.getElementById("username_err").innerHTML = "username required";
+				document.getElementById("pass_err").innerHTML = "password required";
+			}
+			else if(!(username.length >= 5 && username.length <= 15) && !(password.length >= 6 && password.lenght <= 10)){
+				if(!(username.length >= 5 && username.length <= 15)){
+					document.getElementById("username_err").innerHTML = "username required character between 5 and 15";
+				}
+				if(!(password.length >= 6 && password.lenght <= 10)){
+					document.getElementById("pass_err").innerHTML = "username required character between 6 and 10";
+                                }
+			}
+			else{
+				document.getElementById("sucess_msg").innerHTML = "validation sucessfull";
+			}			
+		});
+        </script>
+</body>
+</html>

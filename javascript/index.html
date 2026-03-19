@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<head>
+	<title>Document</title>
+	<script>
+		function oddOrEvenOrZero(val){
+			val==0?val="zero":(val&1?val="Odd":val="Even");
+			return val;
+		}
+		console.log(oddOrEvenOrZero(244));
+		function avg(a,b,c){
+			return(a+b+c)/3;
+		}
+		console.log("avrage is "+avg(2,4,6));
+		function replaceA(str){
+			str = str.replaceAll(" "," A");
+			console.log(str);
+			let=ref;
+			/*while(val.indexOf("A")){
+				let pos=val.indexOf("A");
+				ref=val.slice(pos,pos+2);
+				str=str.replace(ref,"A");
+			}
+			return str.trim(); */
+			
+		}
+		replaceA(" Hellow World");
+	</script>
+</head>
+<body>
+	
+</body>
+</html>
