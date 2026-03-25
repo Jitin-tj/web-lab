@@ -8,7 +8,7 @@
 	<input type="text" placeholder="oparator" id="oparator">
 	<input type="text" placeholder="second number" id="num2">
 	<button id="submit_btn">submit</button><br><br>
-	<input type="text" placeholder="answer" id="answer" style="cursor-pointer:none">
+	<p id="answer"></p>
 <script>
 	document.getElementById("submit_btn").addEventListener("click",function(){
 		let num1 = document.getElementById("num1").value;
@@ -29,7 +29,7 @@
                 ans=Number(num1)/Number(num);
                 break;
 		}
-		document.getElementById("answer").value = ans; 
+		document.getElementById("answer"). innerHTML = ans; 
 	});
 </script>
 </body>
