@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta http-equiv="content-type" content="text/html; charset=UTF-8">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lab — Printing MySQL Data &amp; Styling with CSS</title>
+<link rel="preconnect" href="https://fonts.googleapis.com/">
+<link rel="preconnect" href="https://fonts.gstatic.com/" crossorigin="">
+<link href="Lab%20%E2%80%94%20Printing%20MySQL%20Data%20&amp;%20Styling%20with%20CSS_files/css2.css" rel="stylesheet">
+<style>
+  :root{
+    --bg:#11131c;--paper:#fbfbfd;--ink:#1a1c2b;--ink-soft:#494c62;--ink-faint:#8b8ea3;
+    --line:#e7e7ee;--bar:#1b1e2b;--php:#777bb4;--php-deep:#565f89;
+    --code-bg:#1b1e2b;
+    --sans:'Inter',system-ui,sans-serif;--disp:'Space Grotesk',system-ui,sans-serif;--mono:'JetBrains Mono',ui-monospace,monospace;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);line-height:1.65;-webkit-font-smoothing:antialiased;padding:clamp(14px,4vw,48px)}
+  .shell{max-width:900px;margin:0 auto;border-radius:14px;overflow:hidden;box-shadow:0 24px 60px -20px rgba(0,0,0,.55);border:1px solid #2c3040}
+
+  .titlebar{background:var(--bar);padding:16px 22px 0}
+  .chrome{display:flex;gap:8px;align-items:center;margin-bottom:18px}
+  .dot{width:12px;height:12px;border-radius:50%}
+  .dot.r{background:#ff5f56}.dot.y{background:#ffbd2e}.dot.g{background:#27c93f}
+  .crumb{margin-left:10px;font-family:var(--mono);font-size:.72rem;color:#6b7088;letter-spacing:.04em}
+  .masthead{padding-bottom:22px}
+  .masthead h1{font-family:var(--disp);font-weight:700;color:#fff;font-size:clamp(1.6rem,4.5vw,2.3rem);margin:0 0 8px;letter-spacing:-.02em}
+  .masthead h1 .tag{color:var(--php);font-family:var(--mono);font-weight:500;font-size:.55em;vertical-align:.35em}
+  .masthead p{color:#9a9eb6;margin:0;max-width:60ch;font-size:.92rem}
+
+  .stage{background:var(--paper);padding:clamp(20px,4vw,40px)}
+
+  /* time plan */
+  .plan{border:1px dashed #cfd0dd;border-radius:10px;padding:14px 16px;margin-bottom:30px;background:#f7f7fc}
+  .plan h4{font-family:var(--mono);font-size:.72rem;color:var(--ink-faint);margin:0 0 10px;letter-spacing:.05em}
+  .plan h4::before{content:"// "}
+  .plan ul{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:2px}
+  .plan li{display:flex;align-items:baseline;gap:10px;font-size:.9rem;padding:3px 0}
+  .plan .pt{font-family:var(--mono);font-size:.78rem;font-weight:700;color:var(--php-deep);min-width:52px}
+  .plan .pn{flex:1;color:var(--ink-soft)}
+  .plan .pm{font-family:var(--mono);font-size:.76rem;color:var(--ink-faint)}
+
+  /* preview */
+  .goal{margin-bottom:32px}
+  .goal .cap{font-family:var(--mono);font-size:.74rem;color:var(--ink-faint);margin-bottom:8px}
+  .goal .cap::before{content:"🎯 "}
+  .pv{border-collapse:collapse;width:100%;max-width:560px;background:#fff;box-shadow:0 3px 14px rgba(0,0,0,.08);border-radius:8px;overflow:hidden;font-size:.86rem}
+  .pv th,.pv td{border:1px solid #e0e0ea;padding:8px 12px;text-align:left}
+  .pv thead th{background:var(--php);color:#fff;font-family:var(--disp);font-weight:600}
+  .pv tbody tr:nth-child(even){background:#eef0fb}
+
+  /* parts */
+  .part{margin:0 0 14px;border-top:1px solid var(--line);padding-top:26px}
+  .part-head{display:flex;align-items:center;gap:12px;margin-bottom:6px;flex-wrap:wrap}
+  .part-num{font-family:var(--mono);font-weight:700;color:#fff;background:var(--php);width:30px;height:30px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:.85rem;flex:none}
+  .part-head h2{font-family:var(--disp);font-size:1.25rem;font-weight:600;margin:0;letter-spacing:-.01em;flex:1;min-width:0}
+  .badge{font-family:var(--mono);font-size:.72rem;font-weight:700;color:var(--php-deep);background:#f0f0f8;border:1px solid #e2e2f0;border-radius:20px;padding:3px 10px}
+  .part>p{font-size:.94rem;color:var(--ink-soft);margin:6px 0 14px}
+
+  .steps{margin:0 0 4px;padding:0;list-style:none;counter-reset:s}
+  .steps>li{position:relative;padding-left:30px;margin-bottom:14px;font-size:.94rem;color:var(--ink-soft)}
+  .steps>li::before{counter-increment:s;content:counter(s);position:absolute;left:0;top:0;font-family:var(--mono);font-size:.72rem;font-weight:700;color:#fff;background:var(--php);border-radius:6px;width:20px;height:20px;display:flex;align-items:center;justify-content:center}
+  .steps>li b{color:var(--ink)}
+  code{font-family:var(--mono);font-size:.85em;background:#f0f0f8;border:1px solid #e7e7f2;border-radius:4px;padding:.5px 5px;color:var(--php-deep)}
+
+  .filelabel{font-family:var(--mono);font-size:.74rem;color:var(--ink-faint);margin:14px 0 6px;font-weight:700;letter-spacing:.03em}
+  .filelabel::before{content:"📄 ";font-weight:400}
+  pre.code{font-family:var(--mono);font-size:.775rem;line-height:1.7;background:var(--code-bg);color:#c9cde3;border-radius:9px;padding:16px 18px;overflow-x:auto;margin:0 0 8px;border:1px solid #2c3040}
+  pre.code .cm{color:#6b7088;font-style:italic}
+  pre.code .str{color:#e0a878}
+  pre.code .kw{color:#c47fd4}
+  pre.code .fn{color:#8fb8e0}
+  pre.code .sel{color:#7fd4a0}
+  pre.code .prop{color:#8fb8e0}
+  pre.code .val{color:#e0a878}
+  pre.code .tag{color:#c47fd4}
+  pre.code .todo{color:#e0a878;font-style:italic}
+
+  .check{border-left:3px solid #3fb950;background:#effaf1;border-radius:0 8px 8px 0;padding:11px 14px;font-size:.9rem;color:var(--ink-soft);margin:12px 0}
+  .check::before{content:"✓ Checkpoint — ";font-weight:700;color:#1b6e3c}
+  .note{border-left:3px solid var(--php);background:#f4f4fa;border-radius:0 8px 8px 0;padding:11px 14px;font-size:.9rem;color:var(--ink-soft);margin:12px 0}
+  .note b{color:var(--ink)}
+  .warn{border-left:3px solid #e07a3f;background:#fdf1e9;border-radius:0 8px 8px 0;padding:11px 14px;font-size:.9rem;color:var(--ink-soft);margin:12px 0}
+  .warn b{color:#a85320}
+  .warn ul{margin:8px 0 0;padding-left:18px}
+  .warn li{margin-bottom:5px}
+  .task{border:1px solid #f0d9b0;background:#fdf7ec;border-radius:9px;padding:13px 16px;margin:12px 0;font-size:.92rem;color:var(--ink-soft)}
+  .task b{color:#8a5a12}
+  .task::before{content:"✍ Your turn";display:block;font-family:var(--mono);font-size:.72rem;font-weight:700;color:#b07a1e;letter-spacing:.05em;margin-bottom:6px}
+
+  .wrap{border-top:1px solid var(--line);padding-top:26px;margin-top:24px}
+  .wrap h2{font-family:var(--disp);font-size:1.2rem;margin:0 0 12px}
+  .checklist{list-style:none;margin:0;padding:0}
+  .checklist li{position:relative;padding-left:28px;margin-bottom:8px;font-size:.93rem;color:var(--ink-soft)}
+  .checklist li::before{content:"☐";position:absolute;left:0;top:-1px;color:var(--php);font-size:1.05rem}
+
+  .footer{background:var(--bar);color:#7e83a0;font-family:var(--mono);font-size:.74rem;padding:14px 22px;text-align:center;letter-spacing:.02em}
+  .footer b{color:#aab0cc;font-weight:500}
+  @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="shell">
+
+  <div class="titlebar">
+    <div class="chrome">
+      <span class="dot r"></span><span class="dot y"></span><span class="dot g"></span>
+      <span class="crumb">students.php · style.css</span>
+    </div>
+    <div class="masthead">
+      <h1>Printing MySQL Data &amp; Styling It<span class="tag">&lt;?php</span></h1>
+      <p>A guided 2-hour lab: connect PHP to a MySQL table, print the 
+rows into an HTML table, and style that table with an external 
+stylesheet. Follow each part in order.</p>
+    </div>
+  </div>
+
+  <div class="stage">
+
+    <div class="plan">
+      <h4>the two-hour plan</h4>
+      <ul>
+        <li><span class="pt">Part 0</span><span class="pn">Set up the sample table</span><span class="pm">10 min</span></li>
+        <li><span class="pt">Part 1</span><span class="pn">Connect PHP to MySQL</span><span class="pm">20 min</span></li>
+        <li><span class="pt">Part 2</span><span class="pn">Fetch &amp; print raw rows</span><span class="pm">25 min</span></li>
+        <li><span class="pt">Part 3</span><span class="pn">Print into a real HTML table <b>(you write this)</b></span><span class="pm">35 min</span></li>
+        <li><span class="pt">Part 4</span><span class="pn">Style the table with CSS</span><span class="pm">30 min</span></li>
+      </ul>
+    </div>
+
+    <div class="goal">
+      <div class="cap">By the end you will have built this — a styled, zebra-striped table pulled live from your database:</div>
+      <table class="pv">
+        <thead><tr><th>ID</th><th>Name</th><th>Branch</th><th>Marks</th><th>City</th></tr></thead>
+        <tbody>
+          <tr><td>1</td><td>Asha</td><td>CSE</td><td>88</td><td>Kochi</td></tr>
+          <tr><td>2</td><td>Ravi</td><td>ECE</td><td>35</td><td>Kozhikode</td></tr>
+          <tr><td>3</td><td>Meera</td><td>CSE</td><td>72</td><td>Thrissur</td></tr>
+          <tr><td>4</td><td>Sam</td><td>MECH</td><td>55</td><td>Kannur</td></tr>
+          <tr><td>5</td><td>Nina</td><td>ECE</td><td>91</td><td>Kochi</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- ============ PART 0 ============ -->
+    <div class="part" style="border-top:0;padding-top:0">
+      <div class="part-head"><span class="part-num">0</span><h2>Set up the sample table</h2><span class="badge">10 min</span></div>
+      <p>You already know SQL, so this part is just to give everyone the
+ same table to work with. Run these statements in your MySQL client.</p>
+      <div class="filelabel">run in the mysql client</div>
+<pre class="code"><span class="kw">CREATE DATABASE IF NOT EXISTS</span> college;
+<span class="kw">USE</span> college;
+
+<span class="kw">CREATE TABLE</span> students (
+  id     <span class="fn">INT</span> AUTO_INCREMENT PRIMARY KEY,
+  name   <span class="fn">VARCHAR</span>(50),
+  branch <span class="fn">VARCHAR</span>(30),
+  marks  <span class="fn">INT</span>,
+  city   <span class="fn">VARCHAR</span>(30)
+);
+
+<span class="kw">INSERT INTO</span> students (name, branch, marks, city) <span class="kw">VALUES</span>
+  (<span class="str">'Asha'</span>,  <span class="str">'CSE'</span>,  88, <span class="str">'Kochi'</span>),
+  (<span class="str">'Ravi'</span>,  <span class="str">'ECE'</span>,  35, <span class="str">'Kozhikode'</span>),
+  (<span class="str">'Meera'</span>, <span class="str">'CSE'</span>,  72, <span class="str">'Thrissur'</span>),
+  (<span class="str">'Sam'</span>,   <span class="str">'MECH'</span>, 55, <span class="str">'Kannur'</span>),
+  (<span class="str">'Nina'</span>,  <span class="str">'ECE'</span>,  91, <span class="str">'Kochi'</span>);</pre>
+      <div class="note">Keep <code>db.php</code>, <code>students.php</code> and <code>style.css</code> together in the same directory, so the <code>require</code> and the stylesheet <code>&lt;link&gt;</code> resolve correctly.</div>
+      <div class="check">in the mysql client, <code>SELECT * FROM students;</code> shows all five rows. If it does, your data is ready.</div>
+    </div>
+
+    <!-- ============ PART 1 ============ -->
+    <div class="part">
+      <div class="part-head"><span class="part-num">1</span><h2>Connect PHP to MySQL</h2><span class="badge">20 min</span></div>
+      <p>You'll write the connection <b>once</b> in its own file and <code>require</code> it wherever you need the database. Keeping it separate means a password change is a one-file edit.</p>
+      <div class="filelabel">db.php</div>
+<pre class="code"><span class="kw">&lt;?php</span>
+  <span class="var">$host</span>   = <span class="str">"localhost"</span>;
+  <span class="var">$user</span>   = <span class="str">"root"</span>;        <span class="cm">// your MySQL username</span>
+  <span class="var">$pass</span>   = <span class="str">""</span>;            <span class="cm">// your MySQL password</span>
+  <span class="var">$dbname</span> = <span class="str">"college"</span>;
+
+  <span class="cm">// open the connection</span>
+  <span class="var">$conn</span> = <span class="fn">mysqli_connect</span>(<span class="var">$host</span>, <span class="var">$user</span>, <span class="var">$pass</span>, <span class="var">$dbname</span>);
+
+  <span class="cm">// stop the whole script if it failed</span>
+  <span class="kw">if</span> (!<span class="var">$conn</span>) {
+      <span class="fn">die</span>(<span class="str">"Connection failed: "</span> . <span class="fn">mysqli_connect_error</span>());
+  }
+<span class="kw">?&gt;</span></pre>
+      <ol class="steps">
+        <li>Create <code>db.php</code> with the code above. Put in <b>your own</b> MySQL username and password.</li>
+        <li>Make a throwaway <code>test.php</code> containing just <code>&lt;?php require "db.php"; echo "Connected!"; ?&gt;</code> and open it in the browser.</li>
+      </ol>
+      <div class="check">the page prints <b>Connected!</b> with no red error text. Now delete <code>test.php</code> — you won't need it again.</div>
+      <div class="warn"><b>If it says "Connection failed":</b>
+        <ul>
+          <li>Wrong username/password → fix <code>$user</code> / <code>$pass</code> in <code>db.php</code>.</li>
+          <li>"Unknown database college" → you skipped the <code>CREATE DATABASE</code> step.</li>
+          <li>Blank white page instead of a message → a PHP syntax slip; check you closed every quote and bracket.</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- ============ PART 2 ============ -->
+    <div class="part">
+      <div class="part-head"><span class="part-num">2</span><h2>Fetch &amp; print raw rows</h2><span class="badge">25 min</span></div>
+      <p>Before worrying about tables or style, just get the data onto the screen. Three functions do the work: <code>mysqli_query()</code> runs the SQL, <code>mysqli_fetch_assoc()</code> hands you <b>one row at a time as an associative array</b>, and a <code>while</code> loop repeats until the rows run out. Study this pattern — you'll reuse it in Part 3.</p>
+      <div class="filelabel">students_raw.php</div>
+<pre class="code"><span class="kw">&lt;?php</span>
+  <span class="kw">require</span> <span class="str">"db.php"</span>;                    <span class="cm">// gives us $conn</span>
+
+  <span class="var">$sql</span>    = <span class="str">"SELECT * FROM students"</span>;
+  <span class="var">$result</span> = <span class="fn">mysqli_query</span>(<span class="var">$conn</span>, <span class="var">$sql</span>);  <span class="cm">// run the query</span>
+
+  <span class="cm">// pull one row each pass; loop ends when there are no more</span>
+  <span class="kw">while</span> (<span class="var">$row</span> = <span class="fn">mysqli_fetch_assoc</span>(<span class="var">$result</span>)) {
+      <span class="kw">echo</span> <span class="var">$row</span>[<span class="str">'name'</span>] . <span class="str">" — "</span> . <span class="var">$row</span>[<span class="str">'branch'</span>] . <span class="str">" — "</span> . <span class="var">$row</span>[<span class="str">'marks'</span>] . <span class="str">"&lt;br&gt;"</span>;
+  }
+<span class="kw">?&gt;</span></pre>
+      <ol class="steps">
+        <li>Create <code>students_raw.php</code> and open it in the browser.</li>
+        <li>Notice how <code>$row['name']</code> uses the <b>exact column name</b> from your table. A typo like <code>$row['naem']</code> gives an "Undefined array key" notice.</li>
+        <li>Change the SQL to <code>"SELECT * FROM students ORDER BY marks DESC"</code> and reload — the order changes with no PHP change. The database does the sorting.</li>
+      </ol>
+      <div class="check">you see five lines like <code>Asha — CSE — 88</code>. You now know exactly how to loop rows — keep this file open as a reference for the next part.</div>
+    </div>
+
+    <!-- ============ PART 3 ============ -->
+    <div class="part">
+      <div class="part-head"><span class="part-num">3</span><h2>Print into a real HTML table</h2><span class="badge">35 min</span></div>
+      <p>Now you write the PHP. Below is the page skeleton — the fixed HTML (the <code>&lt;table&gt;</code> and the heading row) is done for you, and the query is already run. <b>Your job is the loop that fills the rows.</b> Create <code>students.php</code> with this skeleton, then complete the marked section yourself.</p>
+      <div class="filelabel">students.php — skeleton (you complete the middle)</div>
+<pre class="code"><span class="kw">&lt;?php</span> <span class="kw">require</span> <span class="str">"db.php"</span>; <span class="kw">?&gt;</span>
+<span class="tag">&lt;!DOCTYPE html&gt;</span>
+<span class="tag">&lt;html lang=<span class="str">"en"</span>&gt;</span>
+<span class="tag">&lt;head&gt;</span>
+  <span class="tag">&lt;meta charset=<span class="str">"UTF-8"</span>&gt;</span>
+  <span class="tag">&lt;title&gt;</span>Student List<span class="tag">&lt;/title&gt;</span>
+<span class="tag">&lt;/head&gt;</span>
+<span class="tag">&lt;body&gt;</span>
+  <span class="tag">&lt;h1&gt;</span>Student List<span class="tag">&lt;/h1&gt;</span>
+
+  <span class="tag">&lt;table&gt;</span>
+    <span class="tag">&lt;thead&gt;</span>
+      <span class="tag">&lt;tr&gt;</span>
+        <span class="tag">&lt;th&gt;</span>ID<span class="tag">&lt;/th&gt;&lt;th&gt;</span>Name<span class="tag">&lt;/th&gt;&lt;th&gt;</span>Branch<span class="tag">&lt;/th&gt;&lt;th&gt;</span>Marks<span class="tag">&lt;/th&gt;&lt;th&gt;</span>City<span class="tag">&lt;/th&gt;</span>
+      <span class="tag">&lt;/tr&gt;</span>
+    <span class="tag">&lt;/thead&gt;</span>
+    <span class="tag">&lt;tbody&gt;</span>
+    <span class="kw">&lt;?php</span>
+      <span class="var">$result</span> = <span class="fn">mysqli_query</span>(<span class="var">$conn</span>, <span class="str">"SELECT * FROM students"</span>);
+
+      <span class="todo">// ------------------------------------------------------------</span>
+      <span class="todo">// TODO (you write this):</span>
+      <span class="todo">//   Loop through $result with a while loop + mysqli_fetch_assoc,</span>
+      <span class="todo">//   and for EACH student echo one table row:</span>
+      <span class="todo">//</span>
+      <span class="todo">//      &lt;tr&gt;</span>
+      <span class="todo">//        &lt;td&gt; id &lt;/td&gt; &lt;td&gt; name &lt;/td&gt; &lt;td&gt; branch &lt;/td&gt;</span>
+      <span class="todo">//        &lt;td&gt; marks &lt;/td&gt; &lt;td&gt; city &lt;/td&gt;</span>
+      <span class="todo">//      &lt;/tr&gt;</span>
+      <span class="todo">//</span>
+      <span class="todo">//   Use the same loop pattern as students_raw.php (Part 2).</span>
+      <span class="todo">// ------------------------------------------------------------</span>
+
+    <span class="kw">?&gt;</span>
+    <span class="tag">&lt;/tbody&gt;</span>
+  <span class="tag">&lt;/table&gt;</span>
+<span class="tag">&lt;/body&gt;</span>
+<span class="tag">&lt;/html&gt;</span></pre>
+
+      <div class="task"><b>Write the loop</b> that replaces the TODO block. Requirements: it must produce exactly five <code>&lt;tr&gt;</code> rows (one per student), each with five <code>&lt;td&gt;</code> cells in the order ID, Name, Branch, Marks, City — the values coming from <code>$row</code>.</div>
+
+      <ol class="steps">
+        <li>Start from the <code>while ($row = mysqli_fetch_assoc($result)) { … }</code> pattern you used in Part 2.</li>
+        <li>Inside the loop, output one <code>&lt;tr&gt;</code> with five <code>&lt;td&gt;</code> cells. You may either <code>echo</code> the whole row as one string, <b>or</b> close PHP and reopen it inside each cell, e.g. <code>&lt;td&gt;&lt;?php echo $row['name']; ?&gt;&lt;/td&gt;</code> — your choice.</li>
+        <li>Don't forget the closing <code>}</code> of the loop before the <code>?&gt;</code>.</li>
+        <li>Open <code>students.php</code> in the browser. Then right-click → <b>View Page Source</b> — you should see five <code>&lt;tr&gt;</code> blocks and no PHP, proving the loop ran on the server.</li>
+      </ol>
+      <div class="check">the browser shows a five-row table with a 
+heading row, matching the data in your database. Structure done — next 
+we make it presentable.</div>
+      <div class="warn"><b>Common slips:</b>
+        <ul>
+          <li>Only the header shows, no rows → the loop didn't run; check you actually called <code>mysqli_fetch_assoc</code> in the <code>while</code> condition.</li>
+          <li>Raw <code>&lt;td&gt;</code> text printed on screen → you echoed the tags as a normal string with the wrong quotes; check your quoting.</li>
+          <li>Everything on one line → that's fine; the browser doesn't care about whitespace, only the tags.</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- ============ PART 4 ============ -->
+    <div class="part">
+      <div class="part-head"><span class="part-num">4</span><h2>Style the table with CSS</h2><span class="badge">30 min</span></div>
+      <p>This is the part you already know how to do — write CSS in a 
+separate file and link it. The only new idea is that the rows came from a
+ database, but to CSS they're just <code>&lt;tr&gt;</code> and <code>&lt;td&gt;</code> like any other.</p>
+
+      <p><b>Step A — create the stylesheet.</b> Save this as <code>style.css</code> in the same folder.</p>
+      <div class="filelabel">style.css</div>
+<pre class="code"><span class="cm">/* style.css — student table */</span>
+<span class="sel">body</span> {
+  <span class="prop">font-family</span>: <span class="val">system-ui, Arial, sans-serif</span>;
+  <span class="prop">background</span>: <span class="val">#f4f5fa</span>;
+  <span class="prop">color</span>: <span class="val">#1e2130</span>;
+  <span class="prop">padding</span>: <span class="val">30px</span>;
+}
+
+<span class="sel">h1</span> { <span class="prop">color</span>: <span class="val">#4b4f8a</span>; }
+
+<span class="sel">table</span> {
+  <span class="prop">border-collapse</span>: <span class="val">collapse</span>;      <span class="cm">/* merge the doubled cell borders */</span>
+  <span class="prop">width</span>: <span class="val">100%</span>;
+  <span class="prop">max-width</span>: <span class="val">640px</span>;
+  <span class="prop">background</span>: <span class="val">#fff</span>;
+  <span class="prop">box-shadow</span>: <span class="val">0 3px 14px rgba(0,0,0,.08)</span>;
+}
+
+<span class="sel">th, td</span> {
+  <span class="prop">border</span>: <span class="val">1px solid #e0e0ea</span>;
+  <span class="prop">padding</span>: <span class="val">10px 14px</span>;
+  <span class="prop">text-align</span>: <span class="val">left</span>;
+}
+
+<span class="sel">thead th</span> {
+  <span class="prop">background</span>: <span class="val">#777bb4</span>;             <span class="cm">/* header bar */</span>
+  <span class="prop">color</span>: <span class="val">#fff</span>;
+  <span class="prop">letter-spacing</span>: <span class="val">.3px</span>;
+}
+
+<span class="sel">tbody tr:nth-child(even)</span> {
+  <span class="prop">background</span>: <span class="val">#eef0fb</span>;             <span class="cm">/* zebra stripes */</span>
+}
+
+<span class="sel">tbody tr:hover</span> {
+  <span class="prop">background</span>: <span class="val">#dfe3f7</span>;             <span class="cm">/* highlight row under the cursor */</span>
+}</pre>
+
+      <p><b>Step B — link it.</b> Add one line inside the <code>&lt;head&gt;</code> of <code>students.php</code>:</p>
+<pre class="code"><span class="tag">&lt;head&gt;</span>
+  <span class="tag">&lt;meta charset=<span class="str">"UTF-8"</span>&gt;</span>
+  <span class="tag">&lt;title&gt;</span>Student List<span class="tag">&lt;/title&gt;</span>
+  <span class="tag">&lt;link rel=<span class="str">"stylesheet"</span> href=<span class="str">"style.css"</span>&gt;</span>   <span class="cm">&lt;!-- add this line --&gt;</span>
+<span class="tag">&lt;/head&gt;</span></pre>
+      <ol class="steps">
+        <li>Reload <code>students.php</code>. The table should now have a purple header, striped rows and a soft shadow.</li>
+        <li>Hover over a row — it changes colour, because of the <code>tr:hover</code> rule.</li>
+        <li>Experiment: change the header <code>background</code> to a colour you like and reload. Only the stylesheet changed; the PHP never moved.</li>
+      </ol>
+      <div class="check">your table matches the goal preview at the top of this page.</div>
+      <div class="note"><b>Why an external stylesheet?</b> Every page you build from now on can share this one file with a single <code>&lt;link&gt;</code>. Change <code>style.css</code> once and every table in your project restyles at once.</div>
+    </div>
+
+    <!-- ============ WRAP UP ============ -->
+    <div class="wrap">
+      <h2>Before you leave — self-check</h2>
+      <ul class="checklist">
+        <li><code>db.php</code> connects with no error, and is <code>require</code>d wherever the database is used.</li>
+        <li><code>students.php</code> lists all five students in an HTML table built by a <code>while</code> loop <b>you wrote yourself</b>.</li>
+        <li><code>style.css</code> is a separate file, linked once in the <code>&lt;head&gt;</code>, giving the header colour, zebra stripes and hover.</li>
+      </ul>
+      <div class="note"><b>Finished early?</b> Try one: (a) add a <code>WHERE branch = 'CSE'</code>
+ to the query to show only one branch; (b) print an average-marks line 
+under the table using a second query; (c) make the header row <code>position: sticky</code> so it stays visible while scrolling a long list.</div>
+    </div>
+
+  </div>
+
+  <div class="footer">files: <b>db.php · students.php · style.css</b> — build them in order, part by part</div>
+</div>
+
+
+</body></html>

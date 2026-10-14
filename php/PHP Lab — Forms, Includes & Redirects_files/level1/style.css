@@ -1,0 +1,72 @@
+/* ---- PHP Lab shared stylesheet ---- */
+* { box-sizing: border-box; }
+
+body {
+  font-family: system-ui, Arial, sans-serif;
+  background: #f4f5fa;
+  color: #1e2130;
+  margin: 0;
+  padding: 24px;
+  line-height: 1.6;
+}
+
+.wrap {
+  max-width: 560px;
+  margin: 0 auto;
+  background: #fff;
+  padding: 28px;
+  border-radius: 10px;
+  box-shadow: 0 4px 18px rgba(0,0,0,.08);
+}
+
+h1, h2 { margin-top: 0; color: #4b4f8a; }
+
+label {
+  display: block;
+  margin-top: 14px;
+  font-weight: 600;
+  font-size: 14px;
+}
+
+input[type=text], input[type=number], input[type=email],
+input[type=password], select, textarea {
+  width: 100%;
+  padding: 10px;
+  margin-top: 5px;
+  border: 1px solid #ccd;
+  border-radius: 6px;
+  font-size: 15px;
+}
+
+input:focus, select:focus, textarea:focus {
+  outline: 2px solid #777bb4;
+  border-color: #777bb4;
+}
+
+button, input[type=submit] {
+  margin-top: 18px;
+  background: #777bb4;
+  color: #fff;
+  border: 0;
+  padding: 11px 22px;
+  border-radius: 6px;
+  font-size: 15px;
+  cursor: pointer;
+}
+button:hover, input[type=submit]:hover { background: #5a5f96; }
+
+/* messages */
+.error   { color: #b3261e; background: #fde8e6;
+            padding: 8px 12px; border-radius: 6px; margin: 8px 0; }
+.success { color: #1b6e3c; background: #e3f6ea;
+            padding: 8px 12px; border-radius: 6px; margin: 8px 0; }
+.result  { background: #eef0fb; padding: 14px;
+            border-radius: 6px; margin-top: 16px; }
+
+/* nav + table */
+nav a { margin-right: 14px; color: #4b4f8a; text-decoration: none; font-weight: 600; }
+nav a:hover { text-decoration: underline; }
+table { width: 100%; border-collapse: collapse; margin-top: 14px; }
+th, td { border: 1px solid #e0e0ea; padding: 9px 11px; text-align: left; }
+th { background: #eef0fb; }
+footer { margin-top: 22px; font-size: 13px; color: #7a7d95; text-align: center; }

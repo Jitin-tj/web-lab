@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html>
+<head>
+	<title>Document</title>
+</head>
+<body>
+	<h1>Login</h1>
+	<div>
+		<input type="text" placeholder="Name" required id="name" name="name"><br><br>
+		<input type="number" placeholder="Age" required id="age" name="age"><br><br>
+		<button type="submit" id="btn">Login</button><br><br>
+	</div>
+<script>
+	document.getElementById("btn").addEventListener("click", submit);
+	function submit(){
+		var val = [];
+		val[0] = document.getElementById("name").value;
+		val[1] = document.getElementById("age").value;
+		let data = JSON.stringify(val);
+		console.log(data);
+		var xhr = new XMLHttpRequest();
+		xhr.onreadystatechange = function(){
+			if(this.readyState == 4 && this.status == 200){
+				alert(xhr.responseText);
+			}
+		}
+		xhr.open("POST","test.php",true);
+		xhr.send(data);
+	}
+	
+</script>
+</body>
+
+</html>

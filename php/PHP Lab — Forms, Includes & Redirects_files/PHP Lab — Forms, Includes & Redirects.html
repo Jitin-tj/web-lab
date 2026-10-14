@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta http-equiv="content-type" content="text/html; charset=UTF-8">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PHP Lab — Forms, Includes &amp; Redirects</title>
+<link rel="preconnect" href="https://fonts.googleapis.com/">
+<link rel="preconnect" href="https://fonts.gstatic.com/" crossorigin="">
+<link href="PHP%20Lab%20%E2%80%94%20Forms,%20Includes%20&amp;%20Redirects_files/css2.css" rel="stylesheet">
+<style>
+  :root{
+    --bg:#11131c;--paper:#fbfbfd;--ink:#1a1c2b;--ink-soft:#494c62;--ink-faint:#8b8ea3;
+    --line:#e7e7ee;--bar:#1b1e2b;--php:#777bb4;--php-deep:#565f89;
+    --d0:#8b8ea3;--d1:#3fb950;--d2:#e07a3f;
+    --code-bg:#15172180;
+    --sans:'Inter',system-ui,sans-serif;--disp:'Space Grotesk',system-ui,sans-serif;--mono:'JetBrains Mono',ui-monospace,monospace;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);line-height:1.6;-webkit-font-smoothing:antialiased;padding:clamp(14px,4vw,48px)}
+  .shell{max-width:1020px;margin:0 auto;border-radius:14px;overflow:hidden;box-shadow:0 24px 60px -20px rgba(0,0,0,.55);border:1px solid #2c3040}
+
+  .titlebar{background:var(--bar);padding:16px 22px 0}
+  .chrome{display:flex;gap:8px;align-items:center;margin-bottom:18px}
+  .dot{width:12px;height:12px;border-radius:50%}
+  .dot.r{background:#ff5f56}.dot.y{background:#ffbd2e}.dot.g{background:#27c93f}
+  .crumb{margin-left:10px;font-family:var(--mono);font-size:.72rem;color:#6b7088;letter-spacing:.04em}
+  .masthead{display:flex;flex-wrap:wrap;align-items:flex-end;gap:6px 16px;padding-bottom:20px}
+  .masthead h1{font-family:var(--disp);font-weight:700;color:#fff;font-size:clamp(1.7rem,5vw,2.6rem);margin:0;letter-spacing:-.02em}
+  .masthead h1 .tag{color:var(--php);font-family:var(--mono);font-weight:500;font-size:.5em;vertical-align:.35em}
+  .masthead p{color:#9a9eb6;margin:0;max-width:50ch;font-size:.92rem}
+
+  .tabs{display:flex;gap:2px;padding:0 14px;background:var(--bar);border-bottom:1px solid #000;overflow-x:auto;scrollbar-width:none}
+  .tabs::-webkit-scrollbar{display:none}
+  .tab{appearance:none;border:0;cursor:pointer;white-space:nowrap;background:transparent;color:#7e83a0;font-family:var(--mono);font-size:.82rem;font-weight:500;padding:13px 16px 12px;border-top:2px solid transparent;display:flex;align-items:center;gap:8px;transition:color .15s,background .15s}
+  .tab:hover{color:#c7cae0}
+  .tab .lvl{width:7px;height:7px;border-radius:50%;flex:none}
+  .tab[aria-selected="true"]{background:var(--paper);color:var(--ink);border-top:2px solid var(--accent);border-radius:6px 6px 0 0}
+  .tab:focus-visible{outline:2px solid var(--php);outline-offset:-2px}
+
+  .stage{background:var(--paper)}
+  .panel{display:none;padding:clamp(20px,4vw,38px) clamp(16px,4vw,40px) 40px}
+  .panel.on{display:block;animation:rise .35s ease both}
+  @keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+  .panel-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 14px;margin-bottom:6px}
+  .panel-head .assign{font-family:var(--mono);font-size:1.05rem}
+  .panel-head .assign .var{color:var(--accent);font-weight:700}
+  .panel-head .assign .eq{color:var(--ink-faint)}
+  .panel-head .focus{font-family:var(--disp);font-weight:600;font-size:1.05rem}
+  .panel-note{font-family:var(--mono);font-size:.8rem;color:var(--ink-faint);margin:0 0 26px;padding-left:2px;line-height:1.5}
+  .panel-note::before{content:"// "}
+
+  .q{display:flex;border:1px solid var(--line);border-radius:10px;margin-bottom:14px;overflow:hidden;background:#fff}
+  .gutter{flex:none;width:52px;background:#f3f3f7;border-right:1px solid var(--line);border-left:3px solid var(--accent);font-family:var(--mono);color:var(--ink-faint);font-size:.85rem;font-weight:700;display:flex;align-items:flex-start;justify-content:center;padding-top:18px}
+  .body{padding:16px 20px 18px;flex:1;min-width:0}
+  .body h3{font-family:var(--disp);font-size:1.08rem;font-weight:600;margin:0 0 7px;letter-spacing:-.01em}
+  .scn{margin:0 0 11px;color:var(--ink-soft);font-size:.93rem}
+  .scn b{color:var(--ink);font-weight:600}
+
+  .files{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 11px}
+  .file{font-family:var(--mono);font-size:.72rem;color:#fff;background:var(--accent);border-radius:5px;padding:2px 8px;opacity:.92}
+
+  .steps{margin:0 0 12px;padding:0;list-style:none;counter-reset:s}
+  .steps li{position:relative;padding-left:28px;margin-bottom:6px;font-size:.92rem;color:var(--ink-soft)}
+  .steps li::before{counter-increment:s;content:counter(s);position:absolute;left:0;top:1px;font-family:var(--mono);font-size:.7rem;font-weight:700;color:#fff;background:var(--accent);border-radius:5px;width:19px;height:19px;display:flex;align-items:center;justify-content:center;opacity:.9}
+  code{font-family:var(--mono);font-size:.85em;background:#f0f0f8;border:1px solid #e7e7f2;border-radius:4px;padding:.5px 5px;color:var(--php-deep)}
+
+  .io{font-family:var(--mono);font-size:.78rem;background:var(--code-bg);border:1px solid var(--line);border-radius:7px;padding:9px 12px;margin:11px 0 2px;color:var(--ink-soft);white-space:pre-wrap;word-break:break-word}
+  .io::before{content:"expect  ";color:var(--ink-faint);font-weight:700}
+  .io .k{color:var(--php-deep);font-weight:700}
+  .io .arrow{color:var(--d2)}
+
+  /* setup panel */
+  .setup h2{font-family:var(--disp);font-size:1.15rem;margin:28px 0 8px;letter-spacing:-.01em}
+  .setup h2:first-of-type{margin-top:8px}
+  .setup p{font-size:.94rem;color:var(--ink-soft);margin:0 0 12px}
+  .tree{font-family:var(--mono);font-size:.82rem;background:#fff;border:1px solid var(--line);border-radius:8px;padding:14px 16px;color:var(--ink-soft);white-space:pre;overflow-x:auto}
+  .tree b{color:var(--php-deep)}
+  pre.code{font-family:var(--mono);font-size:.78rem;line-height:1.65;background:#1b1e2b;color:#c9cde3;border-radius:8px;padding:16px 18px;overflow-x:auto;margin:0 0 6px;border:1px solid #2c3040}
+  pre.code .cm{color:#6b7088}
+  pre.code .sel{color:#7fd4a0}
+  pre.code .prop{color:#8fb8e0}
+  pre.code .val{color:#e0a878}
+  pre.code .tg{color:#c47fd4}
+  .filelabel{font-family:var(--mono);font-size:.74rem;color:var(--ink-faint);margin:16px 0 6px;font-weight:700;letter-spacing:.03em}
+  .filelabel::before{content:"📄 "}
+  .tip{border-left:3px solid var(--php);background:#f4f4fa;border-radius:0 8px 8px 0;padding:11px 14px;font-size:.9rem;color:var(--ink-soft);margin:12px 0}
+  .tip b{color:var(--ink)}
+
+  .footer{background:var(--bar);color:#7e83a0;font-family:var(--mono);font-size:.74rem;padding:14px 22px;text-align:center;letter-spacing:.02em}
+  .footer b{color:#aab0cc;font-weight:500}
+  @media (max-width:560px){.gutter{width:38px;padding-top:16px}.masthead p{display:none}}
+  @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="shell">
+
+  <div class="titlebar">
+    <div class="chrome">
+      <span class="dot r"></span><span class="dot y"></span><span class="dot g"></span>
+      <span class="crumb">~/formslab — index.php</span>
+    </div>
+    <div class="masthead">
+      <h1>Forms&nbsp;&amp;&nbsp;Includes<span class="tag">&lt;?php</span></h1>
+      <p>$_GET · $_POST · include · require · header(). No database — everything lives in files and form data. Read <b>Setup</b> first, then start at Basic.</p>
+    </div>
+  </div>
+
+  <div class="tabs" role="tablist" aria-label="Sections">
+    <button class="tab" role="tab" id="t0" aria-controls="p0" aria-selected="true" style="--accent:var(--d0)" tabindex="0"><span class="lvl" style="background:var(--d0)"></span>setup/</button>
+    <button class="tab" role="tab" id="t1" aria-controls="p1" aria-selected="false" style="--accent:var(--d1)" tabindex="-1"><span class="lvl" style="background:var(--d1)"></span>$basic.php</button>
+    <button class="tab" role="tab" id="t2" aria-controls="p2" aria-selected="false" style="--accent:var(--d2)" tabindex="-1"><span class="lvl" style="background:var(--d2)"></span>$advanced.php</button>
+  </div>
+
+  <div class="stage">
+
+    <!-- ===================== SETUP ===================== -->
+    <section class="panel on setup" id="p0" role="tabpanel" aria-labelledby="t0" style="--accent:var(--d0)">
+      <div class="panel-head">
+        <span class="assign"><span class="var">setup</span> <span class="eq">/</span> once, before you start</span>
+      </div>
+      <p class="panel-note">Build these four files first. Every question below reuses them.</p>
+
+      <h2>1 · Where your files go</h2>
+      <p>Keep every file for a question in <b>one folder</b>, flat — no subdirectories. The include paths and the <code>&lt;link&gt;</code> to the stylesheet below all assume the files sit side by side.</p>
+      <div class="tree"><b>formslab/</b>
+   ├── <b>style.css</b>      ← the stylesheet (below)
+   ├── <b>header.php</b>     ← top of every page (include this)
+   ├── <b>footer.php</b>     ← bottom of every page (include this)
+   ├── <b>functions.php</b>  ← helper functions (require this)
+   └── your q1.php, q2.php … files</div>
+      <div class="tip"><b>Serve the folder, don't browse the file.</b> The paths only resolve when the folder is the document root — so run the built-in server from <i>inside</i> <code>formslab/</code>. If you start it from the parent directory, <code>style.css</code> and your includes will 404.</div>
+
+      <h2>2 · Save this as <code>style.css</code></h2>
+      <p>One stylesheet, used by every question. Save it alongside your PHP files — same folder, no <code>css/</code> subdirectory, or the <code>href</code> in <code>header.php</code> won't find it.</p>
+      <div class="filelabel">style.css</div>
+<pre class="code"><span class="cm">/* ---- PHP Lab shared stylesheet ---- */</span>
+<span class="sel">*</span> { <span class="prop">box-sizing</span>: <span class="val">border-box</span>; }
+
+<span class="sel">body</span> {
+  <span class="prop">font-family</span>: <span class="val">system-ui, Arial, sans-serif</span>;
+  <span class="prop">background</span>: <span class="val">#f4f5fa</span>;
+  <span class="prop">color</span>: <span class="val">#1e2130</span>;
+  <span class="prop">margin</span>: <span class="val">0</span>;
+  <span class="prop">padding</span>: <span class="val">24px</span>;
+  <span class="prop">line-height</span>: <span class="val">1.6</span>;
+}
+
+<span class="sel">.wrap</span> {
+  <span class="prop">max-width</span>: <span class="val">560px</span>;
+  <span class="prop">margin</span>: <span class="val">0 auto</span>;
+  <span class="prop">background</span>: <span class="val">#fff</span>;
+  <span class="prop">padding</span>: <span class="val">28px</span>;
+  <span class="prop">border-radius</span>: <span class="val">10px</span>;
+  <span class="prop">box-shadow</span>: <span class="val">0 4px 18px rgba(0,0,0,.08)</span>;
+}
+
+<span class="sel">h1, h2</span> { <span class="prop">margin-top</span>: <span class="val">0</span>; <span class="prop">color</span>: <span class="val">#4b4f8a</span>; }
+
+<span class="sel">label</span> {
+  <span class="prop">display</span>: <span class="val">block</span>;
+  <span class="prop">margin-top</span>: <span class="val">14px</span>;
+  <span class="prop">font-weight</span>: <span class="val">600</span>;
+  <span class="prop">font-size</span>: <span class="val">14px</span>;
+}
+
+<span class="sel">input[type=text], input[type=number], input[type=email],
+input[type=password], select, textarea</span> {
+  <span class="prop">width</span>: <span class="val">100%</span>;
+  <span class="prop">padding</span>: <span class="val">10px</span>;
+  <span class="prop">margin-top</span>: <span class="val">5px</span>;
+  <span class="prop">border</span>: <span class="val">1px solid #ccd</span>;
+  <span class="prop">border-radius</span>: <span class="val">6px</span>;
+  <span class="prop">font-size</span>: <span class="val">15px</span>;
+}
+
+<span class="sel">input:focus, select:focus, textarea:focus</span> {
+  <span class="prop">outline</span>: <span class="val">2px solid #777bb4</span>;
+  <span class="prop">border-color</span>: <span class="val">#777bb4</span>;
+}
+
+<span class="sel">button, input[type=submit]</span> {
+  <span class="prop">margin-top</span>: <span class="val">18px</span>;
+  <span class="prop">background</span>: <span class="val">#777bb4</span>;
+  <span class="prop">color</span>: <span class="val">#fff</span>;
+  <span class="prop">border</span>: <span class="val">0</span>;
+  <span class="prop">padding</span>: <span class="val">11px 22px</span>;
+  <span class="prop">border-radius</span>: <span class="val">6px</span>;
+  <span class="prop">font-size</span>: <span class="val">15px</span>;
+  <span class="prop">cursor</span>: <span class="val">pointer</span>;
+}
+<span class="sel">button:hover, input[type=submit]:hover</span> { <span class="prop">background</span>: <span class="val">#5a5f96</span>; }
+
+<span class="cm">/* messages */</span>
+<span class="sel">.error</span>   { <span class="prop">color</span>: <span class="val">#b3261e</span>; <span class="prop">background</span>: <span class="val">#fde8e6</span>;
+            <span class="prop">padding</span>: <span class="val">8px 12px</span>; <span class="prop">border-radius</span>: <span class="val">6px</span>; <span class="prop">margin</span>: <span class="val">8px 0</span>; }
+<span class="sel">.success</span> { <span class="prop">color</span>: <span class="val">#1b6e3c</span>; <span class="prop">background</span>: <span class="val">#e3f6ea</span>;
+            <span class="prop">padding</span>: <span class="val">8px 12px</span>; <span class="prop">border-radius</span>: <span class="val">6px</span>; <span class="prop">margin</span>: <span class="val">8px 0</span>; }
+<span class="sel">.result</span>  { <span class="prop">background</span>: <span class="val">#eef0fb</span>; <span class="prop">padding</span>: <span class="val">14px</span>;
+            <span class="prop">border-radius</span>: <span class="val">6px</span>; <span class="prop">margin-top</span>: <span class="val">16px</span>; }
+
+<span class="cm">/* nav + table */</span>
+<span class="sel">nav a</span> { <span class="prop">margin-right</span>: <span class="val">14px</span>; <span class="prop">color</span>: <span class="val">#4b4f8a</span>; <span class="prop">text-decoration</span>: <span class="val">none</span>; <span class="prop">font-weight</span>: <span class="val">600</span>; }
+<span class="sel">nav a:hover</span> { <span class="prop">text-decoration</span>: <span class="val">underline</span>; }
+<span class="sel">table</span> { <span class="prop">width</span>: <span class="val">100%</span>; <span class="prop">border-collapse</span>: <span class="val">collapse</span>; <span class="prop">margin-top</span>: <span class="val">14px</span>; }
+<span class="sel">th, td</span> { <span class="prop">border</span>: <span class="val">1px solid #e0e0ea</span>; <span class="prop">padding</span>: <span class="val">9px 11px</span>; <span class="prop">text-align</span>: <span class="val">left</span>; }
+<span class="sel">th</span> { <span class="prop">background</span>: <span class="val">#eef0fb</span>; }
+<span class="sel">footer</span> { <span class="prop">margin-top</span>: <span class="val">22px</span>; <span class="prop">font-size</span>: <span class="val">13px</span>; <span class="prop">color</span>: <span class="val">#7a7d95</span>; <span class="prop">text-align</span>: <span class="val">center</span>; }</pre>
+
+      <h2>3 · Save this as <code>header.php</code></h2>
+      <p>This is the file you will <code>include</code> at the top of every page. Notice it is the one place that <b>links the stylesheet</b> — so styling every page is a one-line job.</p>
+      <div class="filelabel">header.php</div>
+<pre class="code"><span class="tg">&lt;!DOCTYPE html&gt;</span>
+<span class="tg">&lt;html lang=<span class="val">"en"</span>&gt;</span>
+<span class="tg">&lt;head&gt;</span>
+  <span class="tg">&lt;meta charset=<span class="val">"UTF-8"</span>&gt;</span>
+  <span class="tg">&lt;title&gt;</span>PHP Lab<span class="tg">&lt;/title&gt;</span>
+  <span class="cm">&lt;!-- the stylesheet is linked HERE, once, for every page --&gt;</span>
+  <span class="tg">&lt;link rel=<span class="val">"stylesheet"</span> href=<span class="val">"style.css"</span>&gt;</span>
+<span class="tg">&lt;/head&gt;</span>
+<span class="tg">&lt;body&gt;</span>
+<span class="tg">&lt;div class=<span class="val">"wrap"</span>&gt;</span>
+  <span class="tg">&lt;nav&gt;</span>
+    <span class="tg">&lt;a href=<span class="val">"index.php"</span>&gt;</span>Home<span class="tg">&lt;/a&gt;</span>
+    <span class="tg">&lt;a href=<span class="val">"form.php"</span>&gt;</span>Form<span class="tg">&lt;/a&gt;</span>
+  <span class="tg">&lt;/nav&gt;</span>
+  <span class="tg">&lt;hr&gt;</span></pre>
+
+      <div class="filelabel">footer.php</div>
+<pre class="code">  <span class="tg">&lt;footer&gt;</span>PHP Lab &amp;copy; <span class="tg">&lt;?php</span> <span class="prop">echo</span> <span class="val">date</span>(<span class="val">"Y"</span>); <span class="tg">?&gt;</span><span class="tg">&lt;/footer&gt;</span>
+<span class="tg">&lt;/div&gt;</span>
+<span class="tg">&lt;/body&gt;</span>
+<span class="tg">&lt;/html&gt;</span></pre>
+
+      <h2>4 · How to use them in a PHP page</h2>
+      <p>Every page you write follows this shape. The CSS arrives automatically because <code>header.php</code> links it.</p>
+      <div class="filelabel">q1.php — the pattern</div>
+<pre class="code"><span class="tg">&lt;?php</span>
+  <span class="prop">include</span> <span class="val">"header.php"</span>;   <span class="cm">// brings in the &lt;head&gt;, the CSS link and the nav</span>
+  <span class="prop">require</span> <span class="val">"functions.php"</span>; <span class="cm">// helper functions — page is useless without them</span>
+<span class="tg">?&gt;</span>
+
+  <span class="tg">&lt;h1&gt;</span>My Page<span class="tg">&lt;/h1&gt;</span>
+  <span class="tg">&lt;p class=<span class="val">"success"</span>&gt;</span>Your own page content goes here.<span class="tg">&lt;/p&gt;</span>
+
+<span class="tg">&lt;?php</span> <span class="prop">include</span> <span class="val">"footer.php"</span>; <span class="tg">?&gt;</span></pre>
+
+      <div class="tip"><b>include vs require:</b> both pull in another file. If the file is <b>missing</b>, <code>include</code> prints a warning and the page carries on; <code>require</code> stops the script dead. So use <code>require</code> for anything the page cannot live without (your functions), and <code>include</code> for optional decoration (header, footer, a banner). Try renaming <code>functions.php</code> and watch the difference — that's a question below.</div>
+
+      <div class="tip"><b>header() has one rule:</b> <code>header("Location: page.php");</code> must run <b>before any output</b> — no HTML, no <code>echo</code>, not even a blank line or space before <code>&lt;?php</code>. And always follow it with <code>exit;</code> so the rest of the script stops running. If your redirect fails, this is almost always why.</div>
+    </section>
+
+    <!-- ===================== BASIC ===================== -->
+    <section class="panel" id="p1" role="tabpanel" aria-labelledby="t1" style="--accent:var(--d1)">
+      <div class="panel-head">
+        <span class="assign"><span class="var">$basic</span> <span class="eq">=</span> "Level&nbsp;1";</span>
+        <span class="focus">Basic — one idea per question</span>
+      </div>
+      <p class="panel-note">Learn each piece on its own: send data, read data, split a page into files, redirect.</p>
+
+      <div class="q"><div class="gutter">01</div><div class="body">
+        <h3>Greeting card (GET)</h3>
+        <p class="scn">A page greets a visitor whose name arrives <b>in the URL</b>.</p>
+        <div class="files"><span class="file">greet.php</span></div>
+        <ol class="steps">
+          <li>Build a form with <code>method="get"</code> and <code>action="greet.php"</code> containing a text box named <code>name</code> and a submit button.</li>
+          <li>Below the form, read the value with <code>$_GET['name']</code> and print <code>"Hello, NAME!"</code>.</li>
+          <li>Wrap the reading part in <code>if (isset($_GET['name'])) { ... }</code> so it doesn't error on first load.</li>
+          <li>Include <code>header.php</code> and <code>footer.php</code> so it's styled.</li>
+          <li>Submit, then <b>look at the address bar</b> — note the data is visible there.</li>
+        </ol>
+        <div class="io">greet.php?name=Asha <span class="arrow">→</span> Hello, Asha!</div>
+      </div></div>
+
+      <div class="q"><div class="gutter">02</div><div class="body">
+        <h3>Login-style form (POST)</h3>
+        <p class="scn">The same job, but the data must <b>not</b> show in the URL.</p>
+        <div class="files"><span class="file">login.php</span><span class="file">welcome.php</span></div>
+        <ol class="steps">
+          <li>In <code>login.php</code>, build a form with <code>method="post"</code> and <code>action="welcome.php"</code>, holding a <code>username</code> text box and a <code>password</code> field.</li>
+          <li>In <code>welcome.php</code>, read both with <code>$_POST['username']</code> and print a welcome message (never print the password).</li>
+          <li>Style both by including <code>header.php</code> / <code>footer.php</code>.</li>
+          <li>Submit and compare the address bar with Question 1 — <b>write down the difference</b> in a comment at the top of your file.</li>
+        </ol>
+        <div class="io">POST username=asha <span class="arrow">→</span> Welcome, asha · URL stays clean</div>
+      </div></div>
+
+      <div class="q"><div class="gutter">03</div><div class="body">
+        <h3>Calculator (POST + operators)</h3>
+        <p class="scn">Two numbers and an operator go in; the answer comes back.</p>
+        <div class="files"><span class="file">calc.php</span></div>
+        <ol class="steps">
+          <li>Make a form that posts <b>to itself</b>: <code>action="calc.php"</code>, with two number inputs (<code>n1</code>, <code>n2</code>) and a <code>&lt;select&gt;</code> named <code>op</code> offering + − × ÷.</li>
+          <li>Check the form was actually submitted with <code>if ($_SERVER['REQUEST_METHOD'] == 'POST')</code>.</li>
+          <li>Read the three values, use a <code>switch</code> on <code>$op</code> to calculate.</li>
+          <li>Guard division: if <code>n2</code> is 0, print an error in a <code>&lt;p class="error"&gt;</code> instead of dividing.</li>
+          <li>Show the answer inside a <code>&lt;div class="result"&gt;</code>.</li>
+        </ol>
+        <div class="io">12 ÷ 0 <span class="arrow">→</span> Cannot divide by zero (red box)</div>
+      </div></div>
+
+      <div class="q"><div class="gutter">04</div><div class="body">
+        <h3>Reusable header &amp; footer (include)</h3>
+        <p class="scn">Three pages of a site must share the same top bar, nav and styling — written <b>once</b>.</p>
+        <div class="files"><span class="file">index.php</span><span class="file">about.php</span><span class="file">contact.php</span></div>
+        <ol class="steps">
+          <li>Create three pages, each starting with <code>include "header.php";</code> and ending with <code>include "footer.php";</code>.</li>
+          <li>Give each page its own <code>&lt;h1&gt;</code> and a paragraph of content in between.</li>
+          <li>Add all three links to the <code>&lt;nav&gt;</code> in <code>header.php</code> — check the change appears on <b>all three pages at once</b>.</li>
+          <li>Now temporarily rename <code>header.php</code> to <code>header_x.php</code>, reload, and note what happens. Change one page to use <code>require</code> instead and reload again. <b>Write down the difference.</b></li>
+        </ol>
+        <div class="io">include missing <span class="arrow">→</span> warning, page continues · require missing <span class="arrow">→</span> fatal, page stops</div>
+      </div></div>
+
+      <div class="q"><div class="gutter">05</div><div class="body">
+        <h3>Shared functions (require)</h3>
+        <p class="scn">Several pages need the same helper logic, so it lives in one file the pages <b>cannot run without</b>.</p>
+        <div class="files"><span class="file">functions.php</span><span class="file">bill.php</span></div>
+        <ol class="steps">
+          <li>In <code>functions.php</code>, write two functions: <code>addTax($amount)</code> returning the amount plus 5%, and <code>clean($text)</code> returning the text trimmed and with <code>htmlspecialchars()</code> applied.</li>
+          <li>In <code>bill.php</code>, pull it in with <code>require "functions.php";</code> at the very top.</li>
+          <li>Make a form that posts an item name and a price.</li>
+          <li>On submit, run the name through <code>clean()</code> and the price through <code>addTax()</code>, then display both.</li>
+          <li>Explain in a comment why <code>require</code> is right here and <code>include</code> would be risky.</li>
+        </ol>
+        <div class="io">Pen, ₹100 <span class="arrow">→</span> Pen — ₹105.00 (incl. tax)</div>
+      </div></div>
+
+      <div class="q"><div class="gutter">06</div><div class="body">
+        <h3>Thank-you redirect (header)</h3>
+        <p class="scn">After sending a feedback form, the user should land on a <b>separate thank-you page</b>, not stare at the form again.</p>
+        <div class="files"><span class="file">feedback.php</span><span class="file">thanks.php</span></div>
+        <ol class="steps">
+          <li>Build a feedback form in <code>feedback.php</code> that posts to itself with a <code>message</code> textarea.</li>
+          <li>Handle the POST at the very top of the file — <b>before</b> any HTML output or <code>include</code>.</li>
+          <li>If a message was submitted, redirect with <code>header("Location: thanks.php");</code> followed immediately by <code>exit;</code>.</li>
+          <li>Build <code>thanks.php</code> with a styled success message and a link back.</li>
+          <li>Now deliberately move the <code>header()</code> call <b>below</b> the <code>include "header.php"</code> line, reload, and read the error you get. Put it back and note why.</li>
+        </ol>
+        <div class="io">submit <span class="arrow">→</span> browser lands on thanks.php · header() after output <span class="arrow">→</span> "headers already sent"</div>
+      </div></div>
+
+      <div class="q"><div class="gutter">07</div><div class="body">
+        <h3>Pass data through a link (GET)</h3>
+        <p class="scn">A product list links to a detail page, carrying the chosen product in the URL.</p>
+        <div class="files"><span class="file">products.php</span><span class="file">detail.php</span></div>
+        <ol class="steps">
+          <li>In <code>products.php</code>, hold a few products in an array and loop them out as links: <code>detail.php?id=1</code>, <code>?id=2</code> …</li>
+          <li>In <code>detail.php</code>, read <code>$_GET['id']</code> and show that product's details from the same array (<code>require</code> the array from a shared <code>data.php</code>).</li>
+          <li>If the id is missing or not in the array, show an error message.</li>
+          <li>Add a "Back to list" link.</li>
+        </ol>
+        <div class="io">detail.php?id=2 <span class="arrow">→</span> shows product #2 · ?id=99 <span class="arrow">→</span> Product not found</div>
+      </div></div>
+    </section>
+
+    <!-- ===================== ADVANCED ===================== -->
+    <section class="panel" id="p2" role="tabpanel" aria-labelledby="t2" style="--accent:var(--d2)">
+      <div class="panel-head">
+        <span class="assign"><span class="var">$advanced</span> <span class="eq">=</span> "Level&nbsp;2";</span>
+        <span class="focus">Advanced — multi-file, multi-step</span>
+      </div>
+      <p class="panel-note">Now combine GET, POST, includes, validation and redirects into working mini-apps.</p>
+
+      <div class="q"><div class="gutter">01</div><div class="body">
+        <h3>Registration form with validation</h3>
+        <p class="scn">A signup form must <b>check every field</b>, redisplay errors next to the form, and only redirect on success — without losing what the user already typed.</p>
+        <div class="files"><span class="file">register.php</span><span class="file">validate.php</span><span class="file">success.php</span></div>
+        <ol class="steps">
+          <li>Put the validation rules in <code>validate.php</code> and <code>require</code> it: name not empty, email must contain "@", password at least 6 characters, age must be a number between 18 and 60.</li>
+          <li><code>register.php</code> posts to itself. On POST, collect every failure into an <code>$errors</code> array.</li>
+          <li>If <code>$errors</code> is <b>not empty</b>, redisplay the form, print each error in a <code>&lt;p class="error"&gt;</code>, and <b>refill each input</b> with the value the user typed (<code>value="&lt;?= $_POST['name'] ?? '' ?&gt;"</code>).</li>
+          <li>If there are no errors, redirect to <code>success.php</code> with <code>header()</code> + <code>exit;</code> — remember this must happen before any output.</li>
+          <li>Pass the name across in the URL so <code>success.php</code> can greet them by name via <code>$_GET</code>.</li>
+        </ol>
+        <div class="io">bad email + short pw <span class="arrow">→</span> 2 red errors, fields still filled · all valid <span class="arrow">→</span> success.php?name=Asha</div>
+      </div></div>
+
+      <div class="q"><div class="gutter">02</div><div class="body">
+        <h3>Search with filters (GET)</h3>
+        <p class="scn">A product page filters a list by keyword, category and maximum price — and the filtered result must be <b>shareable as a link</b>.</p>
+        <div class="files"><span class="file">data.php</span><span class="file">search.php</span></div>
+        <ol class="steps">
+          <li>Keep the product array (name, category, price) in <code>data.php</code> and <code>require</code> it.</li>
+          <li>Build a <code>method="get"</code> form with a keyword box, a category dropdown and a max-price number field.</li>
+          <li>Read the three values from <code>$_GET</code>, using defaults when they're absent so the page works on first load.</li>
+          <li>Loop the products and keep only those matching all supplied filters (case-insensitive keyword match on the name).</li>
+          <li>Show results in a styled <code>&lt;table&gt;</code>, plus a count. If nothing matches, show "No products found".</li>
+          <li>Copy the resulting URL, paste it in a new tab, and confirm the filters survive — that's why this one uses GET.</li>
+        </ol>
+        <div class="io">search.php?q=pen&amp;cat=stationery&amp;max=100 <span class="arrow">→</span> filtered table · reload keeps filters</div>
+      </div></div>
+
+      <div class="q"><div class="gutter">03</div><div class="body">
+        <h3>Multi-page survey (POST relay)</h3>
+        <p class="scn">A three-step survey carries answers from page to page and shows a summary at the end — with no database.</p>
+        <div class="files"><span class="file">step1.php</span><span class="file">step2.php</span><span class="file">step3.php</span><span class="file">summary.php</span></div>
+        <ol class="steps">
+          <li>Step 1 posts name and age to Step 2.</li>
+          <li>Step 2 shows its own question, <b>and</b> carries Step 1's answers forward as <code>&lt;input type="hidden"&gt;</code> fields.</li>
+          <li>Step 3 does the same, accumulating all previous answers as hidden fields.</li>
+          <li><code>summary.php</code> receives everything in one <code>$_POST</code> and prints a full summary table.</li>
+          <li>Guard each step: if the expected previous answers are missing, <code>header()</code> the user back to <code>step1.php</code>.</li>
+          <li>Every page includes the shared header and footer.</li>
+        </ol>
+        <div class="io">open step3.php directly <span class="arrow">→</span> redirected to step1.php</div>
+      </div></div>
+
+      <div class="q"><div class="gutter">04</div><div class="body">
+        <h3>Post–Redirect–Get (the double-submit fix)</h3>
+        <p class="scn">Submitting a form, then hitting <b>refresh</b>, makes the browser ask to resend the data — the classic duplicate-order bug. Fix it properly.</p>
+        <div class="files"><span class="file">order.php</span><span class="file">confirm.php</span></div>
+        <ol class="steps">
+          <li>Build <code>order.php</code>: a form posting an item and a quantity to itself. Process the POST and display the result <b>on the same page</b>.</li>
+          <li>Submit it, then press F5 and observe the browser's "resend?" warning. Note it down — this is the bug.</li>
+          <li>Now fix it: after processing the POST, don't print anything — instead <code>header("Location: confirm.php?item=...&amp;qty=...");</code> then <code>exit;</code>.</li>
+          <li><code>confirm.php</code> reads the values from <code>$_GET</code> and displays the confirmation.</li>
+          <li>Refresh again — the warning is gone. Explain in a comment why the redirect solved it.</li>
+        </ol>
+        <div class="io">POST <span class="arrow">→</span> redirect <span class="arrow">→</span> GET confirm.php?item=Pen&amp;qty=2 · refresh is now safe</div>
+      </div></div>
+
+      <div class="q"><div class="gutter">05</div><div class="body">
+        <h3>Gated page with a login guard</h3>
+        <p class="scn">A "dashboard" may only be seen by someone who logged in. Anyone else is bounced to the login page.</p>
+        <div class="files"><span class="file">login.php</span><span class="file">auth.php</span><span class="file">dashboard.php</span><span class="file">logout.php</span></div>
+        <ol class="steps">
+          <li>In <code>auth.php</code>, start a session and write a function <code>requireLogin()</code> that redirects to <code>login.php</code> if the user isn't logged in.</li>
+          <li><code>login.php</code> posts a username and password. 
+Check them against a hard-coded pair (no database yet). On success, mark
+ the user as logged in and <code>header()</code> them to <code>dashboard.php</code>; on failure, show a red error.</li>
+          <li><code>dashboard.php</code> begins with <code>require "auth.php";</code> then calls <code>requireLogin();</code> — <b>before any HTML output</b>.</li>
+          <li><code>logout.php</code> clears the login and redirects back to <code>login.php</code>.</li>
+          <li>Test it: open <code>dashboard.php</code> in a fresh browser tab without logging in and confirm you're bounced.</li>
+        </ol>
+        <div class="io">dashboard.php (not logged in) <span class="arrow">→</span> redirected to login.php · wrong password <span class="arrow">→</span> red error</div>
+      </div></div>
+
+      <div class="q"><div class="gutter">06</div><div class="body">
+        <h3>Quiz app with scoring</h3>
+        <p class="scn">A five-question multiple-choice quiz marks itself
+ and shows a result page — questions and answers stored in a file, not 
+typed into the page.</p>
+        <div class="files"><span class="file">questions.php</span><span class="file">quiz.php</span><span class="file">result.php</span></div>
+        <ol class="steps">
+          <li>Store the five questions in <code>questions.php</code> as an array: each with the question text, four options, and the correct option. <code>require</code> it.</li>
+          <li><code>quiz.php</code> loops the array and renders each question as radio buttons named <code>q1</code>, <code>q2</code>… posting to <code>result.php</code>.</li>
+          <li><code>result.php</code> requires the same questions file, loops the answers, and compares each <code>$_POST</code> answer to the correct one, counting the score.</li>
+          <li>Print the score, the percentage, and a pass/fail message (pass = 60% or more).</li>
+          <li>Show a review table: each question, what the student chose, the right answer, and a ✓ or ✗.</li>
+          <li>If someone opens <code>result.php</code> directly with no POST data, <code>header()</code> them back to <code>quiz.php</code>.</li>
+        </ol>
+        <div class="io">4 of 5 correct <span class="arrow">→</span> Score 4/5 · 80% · PASS + review table</div>
+      </div></div>
+    </section>
+
+  </div>
+
+  <div class="footer">read <b>setup/</b> first · build style.css, header.php, footer.php · then start with <b>$basic</b></div>
+</div>
+
+<script>
+  const tabs = Array.from(document.querySelectorAll('.tab'));
+  const panels = Array.from(document.querySelectorAll('.panel'));
+  function select(i){
+    tabs.forEach((t,k)=>{
+      const on = k===i;
+      t.setAttribute('aria-selected', on);
+      t.tabIndex = on ? 0 : -1;
+      panels[k].classList.toggle('on', on);
+    });
+  }
+  tabs.forEach((t,i)=>{
+    t.addEventListener('click', ()=>select(i));
+    t.addEventListener('keydown', e=>{
+      if(e.key==='ArrowRight'||e.key==='ArrowLeft'){
+        e.preventDefault();
+        const next = e.key==='ArrowRight' ? (i+1)%tabs.length : (i-1+tabs.length)%tabs.length;
+        select(next); tabs[next].focus();
+      }
+    });
+  });
+  select(0);
+</script>
+
+
+</body></html>
